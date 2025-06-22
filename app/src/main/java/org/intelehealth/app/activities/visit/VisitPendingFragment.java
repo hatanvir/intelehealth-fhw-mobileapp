@@ -432,7 +432,7 @@ public class VisitPendingFragment extends Fragment {
         List<PrescriptionModel> recentList = new ArrayList<>();
         db.beginTransaction();
 
-        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
+        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id,p.mpi_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
                         " o.uuid as ouid, o.obsservermodifieddate, o.sync as osync from tbl_patient p, tbl_visit v, tbl_encounter e, tbl_obs o where" +
                         " p.uuid = v.patientuuid and v.uuid = e.visituuid and euid = o.encounteruuid and" +
                         //" v.enddate is null and" +
@@ -487,6 +487,7 @@ public class VisitPendingFragment extends Fragment {
                     model.setOpenmrs_id(cursor.getString(cursor.getColumnIndexOrThrow("openmrs_id")));
                     model.setDob(cursor.getString(cursor.getColumnIndexOrThrow("date_of_birth")));
                     model.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));
+                    model.setMpiId(cursor.getString(cursor.getColumnIndexOrThrow("mpi_id")));
                     recentList.add(model);
                 }
             }
@@ -502,7 +503,7 @@ public class VisitPendingFragment extends Fragment {
         List<PrescriptionModel> recentList = new ArrayList<>();
         db.beginTransaction();
 
-        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
+        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id,p.mpi_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
                         " o.uuid as ouid, o.obsservermodifieddate, o.sync as osync from tbl_patient p, tbl_visit v, tbl_encounter e, tbl_obs o where" +
                         " p.uuid = v.patientuuid and v.uuid = e.visituuid and euid = o.encounteruuid and" +
                         //" v.enddate is null and" +
@@ -555,6 +556,7 @@ public class VisitPendingFragment extends Fragment {
                     model.setOpenmrs_id(cursor.getString(cursor.getColumnIndexOrThrow("openmrs_id")));
                     model.setDob(cursor.getString(cursor.getColumnIndexOrThrow("date_of_birth")));
                     model.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));
+                    model.setMpiId(cursor.getString(cursor.getColumnIndexOrThrow("mpi_id")));
                     recentList.add(model);
                 }
             }
@@ -571,7 +573,7 @@ public class VisitPendingFragment extends Fragment {
         List<PrescriptionModel> olderList = new ArrayList<>();
         db.beginTransaction();
 
-        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
+        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id,p.mpi_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
                         " o.uuid as ouid, o.obsservermodifieddate, o.sync as osync from tbl_patient p, tbl_visit v, tbl_encounter e, tbl_obs o where" +
                         " p.uuid = v.patientuuid and v.uuid = e.visituuid and euid = o.encounteruuid and" +
                         //" v.enddate is null and" +
@@ -624,6 +626,7 @@ public class VisitPendingFragment extends Fragment {
                     model.setOpenmrs_id(cursor.getString(cursor.getColumnIndexOrThrow("openmrs_id")));
                     model.setDob(cursor.getString(cursor.getColumnIndexOrThrow("date_of_birth")));
                     model.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));
+                    model.setMpiId(cursor.getString(cursor.getColumnIndexOrThrow("mpi_id")));
                     olderList.add(model);
                 }
             }
@@ -639,7 +642,7 @@ public class VisitPendingFragment extends Fragment {
         List<PrescriptionModel> olderList = new ArrayList<>();
         db.beginTransaction();
 
-        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
+        Cursor cursor  = db.rawQuery("select p.patient_photo, p.first_name, p.middle_name, p.last_name, p.openmrs_id,p.mpi_id, p.date_of_birth, p.phone_number, p.gender, v.startdate, v.patientuuid, e.visituuid, e.uuid as euid," +
                         " o.uuid as ouid, o.obsservermodifieddate, o.sync as osync from tbl_patient p, tbl_visit v, tbl_encounter e, tbl_obs o where" +
                         " p.uuid = v.patientuuid and v.uuid = e.visituuid and euid = o.encounteruuid and" +
                         //" v.enddate is null and" +
@@ -692,6 +695,7 @@ public class VisitPendingFragment extends Fragment {
                     model.setOpenmrs_id(cursor.getString(cursor.getColumnIndexOrThrow("openmrs_id")));
                     model.setDob(cursor.getString(cursor.getColumnIndexOrThrow("date_of_birth")));
                     model.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));
+                    model.setMpiId(cursor.getString(cursor.getColumnIndexOrThrow("mpi_id")));
                     olderList.add(model);
                 }
             }
