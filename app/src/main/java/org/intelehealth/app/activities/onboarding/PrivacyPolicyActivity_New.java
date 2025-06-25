@@ -23,6 +23,7 @@ import androidx.appcompat.app.AlertDialog;
 import org.intelehealth.app.R;
 import org.intelehealth.app.app.AppConstants;
 import org.intelehealth.app.shared.BaseActivity;
+import org.intelehealth.app.utilities.BundleKeys;
 import org.intelehealth.app.utilities.ConfigUtils;
 import org.intelehealth.app.utilities.DialogUtils;
 import org.intelehealth.app.utilities.SessionManager;
@@ -34,7 +35,8 @@ public class PrivacyPolicyActivity_New extends BaseActivity implements WebViewSt
     private static final String TAG = "PrivacyPolicyActivityNe";
     private Button btn_accept_privacy;
     private int mIntentFrom;
-    String appLanguage, intentType;
+    String appLanguage, intentType,firstName, lastName,phone,dob;
+    Integer gender;
     WebView webView;
     SessionManager sessionManager = null;
     private AlertDialog loadingDialog;
@@ -58,6 +60,12 @@ public class PrivacyPolicyActivity_New extends BaseActivity implements WebViewSt
         getWindow().setStatusBarColor(Color.WHITE);
         mIntentFrom = getIntent().getIntExtra("IntentFrom", 0);
         intentType = getIntent().getStringExtra("intentType");
+        firstName= getIntent().getStringExtra(BundleKeys.FIRST_NAME);
+        lastName = getIntent().getStringExtra(BundleKeys.LAST_NAME);
+        gender = getIntent().getIntExtra(BundleKeys.GENDER,0);
+        phone = getIntent().getStringExtra(BundleKeys.PHONE);
+        dob = getIntent().getStringExtra(BundleKeys.DOB);
+
         ImageView ivBack = findViewById(R.id.iv_back_arrow_terms);
         btn_accept_privacy = findViewById(R.id.btn_accept_privacy);
         webView = findViewById(R.id.webview);
@@ -98,6 +106,11 @@ public class PrivacyPolicyActivity_New extends BaseActivity implements WebViewSt
                 finish();
             } else {
                 Intent intent = new Intent(this, PersonalConsentActivity.class);
+                intent.putExtra(BundleKeys.FIRST_NAME, firstName);
+                intent.putExtra(BundleKeys.LAST_NAME, lastName);
+                intent.putExtra(BundleKeys.PHONE, phone);
+                intent.putExtra(BundleKeys.GENDER, gender);
+                intent.putExtra(BundleKeys.DOB, dob);
                 activityResult.launch(intent);
             }
         });

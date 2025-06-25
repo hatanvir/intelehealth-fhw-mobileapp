@@ -9,6 +9,10 @@ class BundleKeys {
         const val FROM_EDIT = "from_edit"
         //const val PATIENT_UUID = "patient_uuid"
         const val PATIENT_CURRENT_STAGE = "patient_current_stage"
+        const val FIRST_NAME = "first_name"
+        const val LAST_NAME = "last_name"
+        const val PHONE = "phone"
+        const val DOB = "dob"
         //schedule notification keys
         const val TITLE = "title"
         const val DESCRIPTION = "description"

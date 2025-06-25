@@ -116,6 +116,9 @@ public class InteleHealthDatabaseHelper extends SQLiteOpenHelper {
             "first_name TEXT," +
             "middle_name TEXT," +
             "last_name TEXT," +
+            "first_name_sdx TEXT," +
+            "middle_name_sdx TEXT," +
+            "last_name_sdx TEXT," +
             "date_of_birth TEXT," +
             "phone_number TEXT," +
             "address1 TEXT," +

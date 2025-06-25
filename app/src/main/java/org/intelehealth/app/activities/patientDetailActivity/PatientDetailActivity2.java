@@ -64,7 +64,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.util.DisplayMetrics;
+
 import org.intelehealth.app.utilities.CustomLog;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -92,6 +94,7 @@ import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.google.firebase.crashlytics.internal.common.ExecutorUtils;
 import com.google.gson.Gson;
 
 import org.intelehealth.app.R;
@@ -153,6 +156,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.Executors;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -262,7 +266,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
 
 
         personal_edit.setOnClickListener(v -> {
-            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.PERSONAL);
+            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.PERSONAL, null, null, null, null, null);
 //            Intent intent2 = new Intent(PatientDetailActivity2.this, IdentificationActivity_New.class);
 //            intent2.putExtra("patientUuid", patientDTO.getUuid());
 //            intent2.putExtra("ScreenEdit", "personal_edit");
@@ -275,7 +279,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
         });
 
         address_edit.setOnClickListener(v -> {
-            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.ADDRESS);
+            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.ADDRESS, null, null, null, null, null);
 //            Intent intent2 = new Intent(PatientDetailActivity2.this, IdentificationActivity_New.class);
 //            intent2.putExtra("patientUuid", patientDTO.getUuid());
 //            intent2.putExtra("ScreenEdit", "address_edit");
@@ -288,7 +292,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
         });
 
         others_edit.setOnClickListener(v -> {
-            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.OTHER);
+            PatientRegistrationActivity.startPatientRegistration(this, patientDTO.getUuid(), PatientRegStage.OTHER, null, null, null, null, null);
 //            Intent intent2 = new Intent(PatientDetailActivity2.this, IdentificationActivity_New.class);
 //            intent2.putExtra("patientUuid", patientDTO.getUuid());
 //            intent2.putExtra("ScreenEdit", "others_edit");
@@ -467,7 +471,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
             encounterDAO.createEncountersToDB(encounterDTO);
         } catch (DAOException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
         }
 
         InteleHealthDatabaseHelper mDatabaseHelper = new InteleHealthDatabaseHelper(PatientDetailActivity2.this);
@@ -513,7 +517,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
             visitsDAO.insertPatientToDB(visitDTO);
         } catch (DAOException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
         }
 
         // visitUuid = String.valueOf(visitLong);
@@ -871,7 +875,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                     isCompletedExitedSurvey = new EncounterDAO().isCompletedExitedSurvey(visit_id);
                 } catch (DAOException e) {
                     e.printStackTrace();
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
                 if (!isCompletedExitedSurvey) {
 
@@ -916,7 +920,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                                 }
                             } catch (JSONException e) {
                                 e.printStackTrace();
-                                CustomLog.e(TAG,e.getMessage());
+                                CustomLog.e(TAG, e.getMessage());
                             }
                         } else {
                             needToShowCoreValue = true;
@@ -1014,7 +1018,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
 
                             } catch (ParseException e) {
                                 FirebaseCrashlytics.getInstance().recordException(e);
-                                CustomLog.e(TAG,e.getMessage());
+                                CustomLog.e(TAG, e.getMessage());
                             }
                         }
                     }
@@ -1121,7 +1125,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                     name = patientsDAO.getAttributesName(idCursor1.getString(idCursor1.getColumnIndexOrThrow("person_attribute_type_uuid")));
                 } catch (DAOException e) {
                     FirebaseCrashlytics.getInstance().recordException(e);
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
 
                 if (name.equalsIgnoreCase("caste")) {
@@ -1193,7 +1197,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
 */
         } catch (JSONException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
 //            Issue #627
 //            added the catch exception to check the config and throwing back to setup activity
             Toast.makeText(getApplicationContext(), "JsonException" + e, Toast.LENGTH_LONG).show();
@@ -1216,7 +1220,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
             profileImage = imagesDAO.getPatientProfileChangeTime(patientDTO.getUuid());
         } catch (DAOException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
         }
 
         if (patientDTO.getPatientPhoto() == null || patientDTO.getPatientPhoto().equalsIgnoreCase("")) {
@@ -1898,7 +1902,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                             updated = patientsDAO.updatePatientPhoto(patientDTO.getUuid(), AppConstants.IMAGE_PATH + patientDTO.getUuid() + ".jpg");
                         } catch (DAOException e) {
                             FirebaseCrashlytics.getInstance().recordException(e);
-                            CustomLog.e(TAG,e.getMessage());
+                            CustomLog.e(TAG, e.getMessage());
                         }
                         if (updated) {
                             RequestBuilder<Drawable> requestBuilder = Glide.with(PatientDetailActivity2.this)
@@ -1919,7 +1923,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                                     patientDTO.getUuid() + ".jpg", patientDTO.getUuid());
                         } catch (DAOException e) {
                             FirebaseCrashlytics.getInstance().recordException(e);
-                            CustomLog.e(TAG,e.getMessage());
+                            CustomLog.e(TAG, e.getMessage());
                         }
                     }
                 });
@@ -1944,14 +1948,26 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
     public class Myreceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
+            Executors.newSingleThreadExecutor().execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String opnMrsId = patientsDAO.getOpenmrsId(patientDTO.getUuid());
+                        String mpiId = patientsDAO.getMpiId(patientDTO.getUuid());
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                openmrsID_txt.setText(opnMrsId);
+                                mpiID_txt.setText(mpiId);
+                                setTitle(openmrsID_txt.getText());
+                            }
+                        });
+                    } catch (DAOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
 
-            try {
-                openmrsID_txt.setText(patientsDAO.getOpenmrsId(patientDTO.getUuid()));
-                setTitle(openmrsID_txt.getText());
-            } catch (DAOException e) {
-                FirebaseCrashlytics.getInstance().recordException(e);
-                CustomLog.e(TAG,e.getMessage());
-            }
         }
 
     }
@@ -1976,7 +1992,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
                     syncAnimator.cancel();
                     recreate();
                 } catch (Exception e) {
-                    CustomLog.d(TAG,e.getMessage());
+                    CustomLog.d(TAG, e.getMessage());
                 }
             }
         };
@@ -2012,7 +2028,7 @@ public class PatientDetailActivity2 extends BaseActivity implements NetworkUtils
             networkUtils.unregisterNetworkReceiver();
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
-            CustomLog.d(TAG,e.getMessage());
+            CustomLog.d(TAG, e.getMessage());
         }
     }
 

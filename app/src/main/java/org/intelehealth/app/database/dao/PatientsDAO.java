@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
+
 import org.intelehealth.app.utilities.CustomLog;
 
 
@@ -31,6 +32,7 @@ import org.intelehealth.app.models.dto.PatientAttributeTypeMasterDTO;
 import org.intelehealth.app.models.dto.PatientAttributesDTO;
 import org.intelehealth.app.models.dto.PatientDTO;
 import org.intelehealth.app.models.pushRequestApiCall.Attribute;
+import org.intelehealth.app.utilities.SoundexHelper;
 import org.intelehealth.app.utilities.StringUtils;
 import org.intelehealth.app.utilities.UuidDictionary;
 import org.intelehealth.app.utilities.exception.DAOException;
@@ -55,7 +57,7 @@ public class PatientsDAO {
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             isInserted = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -67,6 +69,13 @@ public class PatientsDAO {
     public boolean createPatients(PatientDTO patient, SQLiteDatabase db) throws DAOException {
         boolean isCreated = true;
         ContentValues values = new ContentValues();
+        String firstNameSdx = SoundexHelper.encode(patient.getFirstname());
+        String middleNameSdx =patient.getMiddlename();
+        if(middleNameSdx != null){
+            middleNameSdx = SoundexHelper.encode(patient.getMiddlename());
+        }
+        String lastNameSdx = SoundexHelper.encode(patient.getLastname());
+
         try {
             values.put("uuid", patient.getUuid());
             values.put("openmrs_id", patient.getOpenmrsId());
@@ -74,6 +83,11 @@ public class PatientsDAO {
             values.put("first_name", patient.getFirstname());
             values.put("middle_name", patient.getMiddlename());
             values.put("last_name", patient.getLastname());
+
+            values.put("first_name_sdx", firstNameSdx);
+            values.put("middle_name_sdx", middleNameSdx);
+            values.put("last_name_sdx", lastNameSdx);
+
             values.put("address1", patient.getAddress1());
             values.put("address2", patient.getAddress2());
             values.put("country", patient.getCountry());
@@ -96,7 +110,7 @@ public class PatientsDAO {
             isCreated = createdRecordsCount > 0;
         } catch (SQLException e) {
             isCreated = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         }
         return isCreated;
@@ -147,7 +161,7 @@ public class PatientsDAO {
             Logger.logD("created records", "created records count" + createdRecordsCount1);
         } catch (SQLException e) {
             isCreated = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -199,7 +213,7 @@ public class PatientsDAO {
             Logger.logD("created records", "created records count" + createdRecordsCount1);
         } catch (SQLException e) {
             isCreated = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -245,7 +259,7 @@ public class PatientsDAO {
             Logger.logD("created records", "created records count" + createdRecordsCount1);
         } catch (SQLException e) {
             isCreated = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -272,7 +286,7 @@ public class PatientsDAO {
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             isInserted = false;
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -300,7 +314,7 @@ public class PatientsDAO {
             cursor.close();
             //db.setTransactionSuccessful();
         } catch (SQLException e) {
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage());
         } finally {
             //db.endTransaction();
@@ -326,7 +340,7 @@ public class PatientsDAO {
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e);
         } finally {
             db.endTransaction();
@@ -350,7 +364,7 @@ public class PatientsDAO {
             cursor.close();
             db.setTransactionSuccessful();
         } catch (SQLException e) {
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage());
         } finally {
             db.endTransaction();
@@ -381,7 +395,7 @@ public class PatientsDAO {
             // db.setTransactionSuccessful();
         } catch (SQLException s) {
             FirebaseCrashlytics.getInstance().recordException(s);
-            CustomLog.e(TAG,s.getMessage());
+            CustomLog.e(TAG, s.getMessage());
             throw new DAOException(s);
         }
         return listPatientNames;
@@ -404,7 +418,7 @@ public class PatientsDAO {
             //db.setTransactionSuccessful();
         } catch (SQLException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage());
         } finally {
             //db.endTransaction();
@@ -432,7 +446,7 @@ public class PatientsDAO {
         } catch (SQLException e) {
             isInserted = false;
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -460,7 +474,7 @@ public class PatientsDAO {
         } catch (SQLException e) {
             isInserted = false;
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e.getMessage(), e);
         } finally {
             db.endTransaction();
@@ -549,7 +563,7 @@ public class PatientsDAO {
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
             throw new DAOException(e);
         } finally {
             db.endTransaction();
@@ -577,7 +591,7 @@ public class PatientsDAO {
         } catch (SQLException sql) {
             isUpdated = false;
             FirebaseCrashlytics.getInstance().recordException(sql);
-            CustomLog.e(TAG,sql.getMessage());
+            CustomLog.e(TAG, sql.getMessage());
             throw new DAOException(sql.getMessage());
         } finally {
             db.endTransaction();
@@ -602,7 +616,32 @@ public class PatientsDAO {
             //db.setTransactionSuccessful();
         } catch (SQLException s) {
             FirebaseCrashlytics.getInstance().recordException(s);
-            CustomLog.e(TAG,s.getMessage());
+            CustomLog.e(TAG, s.getMessage());
+            throw new DAOException(s);
+        } finally {
+            //db.endTransaction();
+
+        }
+        return id;
+
+    }
+
+    public String getMpiId(String patientuuid) throws DAOException {
+        String id = "";
+        SQLiteDatabase db = IntelehealthApplication.inteleHealthDatabaseHelper.getWritableDatabase();
+        //db.beginTransaction();
+        try {
+            Cursor cursor = db.rawQuery("SELECT mpi_id FROM tbl_patient where uuid = ? COLLATE NOCASE", new String[]{patientuuid});
+            if (cursor.getCount() != 0) {
+                while (cursor.moveToNext()) {
+                    id = cursor.getString(cursor.getColumnIndexOrThrow("mpi_id"));
+                }
+            }
+            cursor.close();
+            //db.setTransactionSuccessful();
+        } catch (SQLException s) {
+            FirebaseCrashlytics.getInstance().recordException(s);
+            CustomLog.e(TAG, s.getMessage());
             throw new DAOException(s);
         } finally {
             //db.endTransaction();
@@ -661,7 +700,7 @@ public class PatientsDAO {
             }
         } catch (DAOException e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
         }
         return modelList;
 
@@ -691,7 +730,7 @@ public class PatientsDAO {
             }
         } catch (Exception e) {
             FirebaseCrashlytics.getInstance().recordException(e);
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
         }
         CustomLog.d("patientUUID_list", "list: " + patientUUID_List);
         if (patientUUID_List.size() != 0) {
@@ -729,7 +768,7 @@ public class PatientsDAO {
                     }
                 } catch (DAOException e) {
                     FirebaseCrashlytics.getInstance().recordException(e);
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
             }
         } else { // no mobile number was added in search text.
@@ -768,7 +807,7 @@ public class PatientsDAO {
                 }
             } catch (DAOException e) {
                 FirebaseCrashlytics.getInstance().recordException(e);
-                CustomLog.e(TAG,e.getMessage());
+                CustomLog.e(TAG, e.getMessage());
             }
         }
         return modelList;
@@ -776,14 +815,22 @@ public class PatientsDAO {
 
     public static List<PatientDTO> getFilteredPatients(String firstName, String lastName, String gender, String phone, String dob, int offset, int limit) {
         StringBuilder search = new StringBuilder();
-        search.append("first_name LIKE '%").append(firstName).append("%' AND gender = '").append(gender).append("'");
+        search.append("first_name_sdx LIKE '%")
+                .append(SoundexHelper.encode(firstName))
+                .append("%' AND gender = '")
+                .append(gender)
+                .append("'");
 
-        if(!lastName.isEmpty()) {
-            search.append(" AND last_name LIKE '%").append(lastName).append("%'");
+        if (!lastName.isEmpty()) {
+            search.append(" AND last_name_sdx LIKE '%")
+                    .append(SoundexHelper.encode(lastName))
+                    .append("%'");
         }
 
-        if(!dob.isEmpty()) {
-            search.append(" AND date_of_birth = '").append(dob).append("'");
+        if (!dob.isEmpty()) {
+            search.append(" AND date_of_birth = '")
+                    .append(dob)
+                    .append("'");
         }
         // search = StringUtils.mobileNumberEmpty(phoneNumber());
         List<PatientDTO> modelList = new ArrayList<PatientDTO>();
@@ -791,7 +838,7 @@ public class PatientsDAO {
         String table = "tbl_patient";
         List<String> patientUUID_List = new ArrayList<>();
 
-        if(!phone.isEmpty()) {
+        if (!phone.isEmpty()) {
             final Cursor search_mobile_cursor = db.rawQuery("SELECT DISTINCT patientuuid FROM tbl_patient_attribute WHERE value = ? limit ? offset ?",
                     new String[]{phone, String.valueOf(limit), String.valueOf(offset)});
             /* DISTINCT will get remove the duplicate values. The duplicate value will come when you have created
@@ -845,12 +892,12 @@ public class PatientsDAO {
                     }
                 } catch (DAOException e) {
                     FirebaseCrashlytics.getInstance().recordException(e);
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
             }
         } else { // no mobile number was added in search text.
             final Cursor searchCursor = db.rawQuery("SELECT * FROM " + table + " WHERE " + searchQuery
-                    + "ORDER BY first_name ASC limit ? offset ?", new String[]{ String.valueOf(limit), String.valueOf(offset) });
+                    + "ORDER BY first_name ASC limit ? offset ?", new String[]{String.valueOf(limit), String.valueOf(offset)});
 
             //  if(searchCursor.getCount() != -1) { //all values are present as per the search text entered...
             try {
@@ -878,7 +925,7 @@ public class PatientsDAO {
                 }
             } catch (DAOException e) {
                 FirebaseCrashlytics.getInstance().recordException(e);
-                CustomLog.e(TAG,e.getMessage());
+                CustomLog.e(TAG, e.getMessage());
             }
         }
 
@@ -955,7 +1002,7 @@ public class PatientsDAO {
             }
         } catch (SQLException s) {
             FirebaseCrashlytics.getInstance().recordException(s);
-            CustomLog.e(TAG,s.getMessage());
+            CustomLog.e(TAG, s.getMessage());
         }
         idCursor.close();
         return phone;
@@ -986,7 +1033,7 @@ public class PatientsDAO {
                 while (idCursor.moveToNext());
             }
         } catch (SQLException e) {
-            CustomLog.e(TAG,e.getMessage());
+            CustomLog.e(TAG, e.getMessage());
 
         }
 
@@ -1117,7 +1164,7 @@ public class PatientsDAO {
                     name = new PatientsDAO().getAttributesName(idCursor1.getString(idCursor1.getColumnIndexOrThrow("person_attribute_type_uuid")));
                 } catch (DAOException e) {
                     FirebaseCrashlytics.getInstance().recordException(e);
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
 
                 if (name.equalsIgnoreCase("caste")) {
@@ -1215,21 +1262,21 @@ public class PatientsDAO {
                 + "a.uuid = c.visit_uuid AND   " +
                 "a.patientuuid = b.uuid AND "
                 + "a.uuid = d.visituuid AND d.uuid = o.encounteruuid AND o.conceptuuid = ?"
-                +"AND o.voided='0' and "
+                + "AND o.voided='0' and "
                 + "o.value is NOT NULL GROUP BY a.patientuuid"
                 + " HAVING (value_text is NOT NULL AND LOWER(value_text) != 'no' AND value_text != '' ) ";
 
-        CustomLog.d("QUERY_COUNT",""+query);
+        CustomLog.d("QUERY_COUNT", "" + query);
 
         final Cursor cursor = db.rawQuery(query, new String[]{UuidDictionary.FOLLOW_UP_VISIT});  //"e8caffd6-5d22-41c4-8d6a-bc31a44d0c86"
         if (cursor.moveToFirst()) {
             do {
                 try {
                     String value_text = cursor.getString(cursor.getColumnIndexOrThrow("value_text"));
-                        count++;
-                }catch (Exception e){
+                    count++;
+                } catch (Exception e) {
                     e.printStackTrace();
-                    CustomLog.e(TAG,e.getMessage());
+                    CustomLog.e(TAG, e.getMessage());
                 }
             }
             while (cursor.moveToNext());
