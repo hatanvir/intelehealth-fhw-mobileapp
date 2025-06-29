@@ -91,6 +91,7 @@ public class PatientDTO implements Serializable {
     private String profileTimestamp;
 
     private String district;
+    private Long createdTime;
 
     public String getUuid() {
         return uuid;
@@ -389,6 +390,14 @@ public class PatientDTO implements Serializable {
 
     public String getEmContactNumber() {
         return emContactNumber;
+    }
+
+    public Long getCreatedTime() {
+        return createdTime;
+    }
+
+    public void setCreatedTime(Long createdTime) {
+        this.createdTime = createdTime;
     }
 
     public void setEmContactNumber(String emContactNumber) {

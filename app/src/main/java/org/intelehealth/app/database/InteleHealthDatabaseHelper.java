@@ -261,6 +261,16 @@ public class InteleHealthDatabaseHelper extends SQLiteOpenHelper {
             "request_code TEXT" +
             ")";
 
+    public static final String PATIENT_MPI_ID_SYNC_QUEUE = "CREATE TABLE IF NOT EXISTS tbl_mpi_id_sync_queue (" +
+            "patient_uuid TEXT," +
+            "first_name TEXT," +
+            "last_name TEXT," +
+            "dob TEXT,"+
+            "phone_number TEXT,"+
+            "gender TEXT,"+
+            "created_time LONG,"+
+            "sync_status Integer)";
+
     public InteleHealthDatabaseHelper(@Nullable Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -328,6 +338,7 @@ public class InteleHealthDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(CREATE_NOTIFICATIONS);
         db.execSQL(CREATE_PROVIDER_ATTRIBUTES);
         db.execSQL(FOLLOW_UP_NOTIFICATION_SCHEDULE);
+        db.execSQL(PATIENT_MPI_ID_SYNC_QUEUE);
         uuidInsert(db);
         database = db;
 

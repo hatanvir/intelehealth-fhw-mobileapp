@@ -36,6 +36,7 @@ import org.intelehealth.app.utilities.SoundexHelper;
 import org.intelehealth.app.utilities.StringUtils;
 import org.intelehealth.app.utilities.UuidDictionary;
 import org.intelehealth.app.utilities.exception.DAOException;
+import org.jetbrains.annotations.Nullable;
 
 public class PatientsDAO {
 
@@ -169,6 +170,94 @@ public class PatientsDAO {
         return isCreated;
 
     }
+
+    /**
+     * inserting newly added patient to sync mpi ids
+     * @param patientDTO
+     * @param uuid
+     * @return
+     * @throws DAOException
+     */
+    public boolean insertPatientToSyncMpiId(PatientDTO patientDTO, String uuid) throws DAOException {
+        boolean isCreated = true;
+        long createdRecordsCount1 = 0;
+        SQLiteDatabase db = null;
+        db = IntelehealthApplication.inteleHealthDatabaseHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        db.beginTransaction();
+        try {
+            values.put("patient_uuid", uuid);
+            values.put("first_name", patientDTO.getFirstname());
+            values.put("last_name", patientDTO.getLastname());
+            values.put("phone_number", patientDTO.getPhonenumber());
+            values.put("gender", patientDTO.getGender());
+            values.put("dob", patientDTO.getDateofbirth());
+            values.put("created_time", System.currentTimeMillis());
+            values.put("sync_status", false);
+            createdRecordsCount1 = db.insert("tbl_mpi_id_sync_queue", null, values);
+            db.setTransactionSuccessful();
+            Logger.logD("created records", "created records count" + createdRecordsCount1);
+        } catch (SQLException e) {
+            isCreated = false;
+            CustomLog.e(TAG, e.getMessage());
+            throw new DAOException(e.getMessage(), e);
+        } finally {
+            db.endTransaction();
+        }
+        return isCreated;
+
+    }
+
+
+    public static List<PatientDTO> getAllPatientsToSyncMpiId() {
+        List<PatientDTO> modelList = new ArrayList<PatientDTO>();
+        SQLiteDatabase db = IntelehealthApplication.inteleHealthDatabaseHelper.getWritableDatabase();
+        String table = "tbl_mpi_id_sync_queue";
+        final Cursor searchCursor = db.rawQuery("SELECT * FROM " + table + " WHERE sync_status=0 ORDER BY created_time ASC",
+                new String[]{});
+        try {
+            if (searchCursor.moveToFirst()) {
+                do {
+                    PatientDTO model = new PatientDTO();
+                    model.setOpenmrsId(searchCursor.getString(searchCursor.getColumnIndexOrThrow("patient_uuid")));
+                    model.setFirstname(searchCursor.getString(searchCursor.getColumnIndexOrThrow("first_name")));
+                    model.setLastname(searchCursor.getString(searchCursor.getColumnIndexOrThrow("last_name")));
+                    model.setDateofbirth(searchCursor.getString(searchCursor.getColumnIndexOrThrow("dob")));
+                    model.setGender(searchCursor.getString(searchCursor.getColumnIndexOrThrow("gender")));
+                    model.setPhonenumber(searchCursor.getString(searchCursor.getColumnIndexOrThrow("phone_number")));
+                    model.setCreatedTime(searchCursor.getLong(searchCursor.getColumnIndexOrThrow("created_time")));
+                    modelList.add(model);
+                } while (searchCursor.moveToNext());
+            }
+        } catch (SQLException e) {
+            FirebaseCrashlytics.getInstance().recordException(e);
+            CustomLog.e(TAG, e.getMessage());
+        }
+        return modelList;
+
+    }
+
+    public boolean updateMpiIdSyncStatus(@Nullable String uuid, boolean status) throws DAOException {
+        boolean isUpdated = true;
+        long createdRecordsCount1 = 0;
+        SQLiteDatabase db = IntelehealthApplication.inteleHealthDatabaseHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        String whereclause = "patient_uuid=?";
+        db.beginTransaction();
+        try {
+            values.put("sync_status", status);
+            db.update("tbl_mpi_id_sync_queue", values, whereclause, new String[]{uuid});
+            db.setTransactionSuccessful();
+        } catch (SQLException e) {
+            isUpdated = false;
+            CustomLog.e(TAG, e.getMessage());
+            throw new DAOException(e.getMessage(), e);
+        } finally {
+            db.endTransaction();
+        }
+        return isUpdated;
+    }
+
 
     public boolean updatePatientToDB(PatientDTO patientDTO, String uuid) throws DAOException {
         boolean isCreated = true;
@@ -740,7 +829,9 @@ public class PatientsDAO {
                         "OR last_name LIKE '%" + search + "%' OR (first_name || middle_name) " +
                         "LIKE '%" + search + "%' OR (middle_name || last_name) LIKE '%" + search + "%' OR " +
                         "(first_name || last_name) LIKE '%" + search + "%'" +
-                        "OR openmrs_id " + "LIKE '%" + search + "%' " + "ORDER BY first_name ASC", new String[]{patientUUID_List.get(i)});
+                        "OR openmrs_id " + "LIKE '%" + search + "%' "+
+                        "OR mpi_id " + "LIKE '%" + search + "%' "+
+                        "ORDER BY first_name ASC", new String[]{patientUUID_List.get(i)});
                 //  if(searchCursor.getCount() != -1) { //all values are present as per the search text entered...
                 try {
                     if (searchCursor.moveToFirst()) {
@@ -779,7 +870,9 @@ public class PatientsDAO {
                     "OR first_name || ' ' || middle_name LIKE" + "'%" + search + "%' OR first_name || ' ' || middle_name || ' ' || last_name LIKE" + "'%" + search + "%' " +
                     "OR middle_name || ' ' || last_name LIKE" + "'%" + search + "%'" +
                     "OR first_name || ' ' || last_name LIKE" + "'%" + search + "%'" +
-                    " OR openmrs_id LIKE '%" + search + "%' " + "ORDER BY first_name ASC", null);
+                    " OR openmrs_id LIKE '%" + search + "%' " +
+                    "OR mpi_id " + "LIKE '%" + search + "%' "+
+                    "ORDER BY first_name ASC", null);
 
             //  if(searchCursor.getCount() != -1) { //all values are present as per the search text entered...
             try {

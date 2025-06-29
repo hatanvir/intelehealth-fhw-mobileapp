@@ -1,7 +1,9 @@
 package org.intelehealth.app.ui.patient.data
 
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.work.WorkManager
 import com.github.ajalt.timberkt.Timber
+import org.intelehealth.app.app.AppConstants
 import org.intelehealth.app.app.IntelehealthApplication
 import org.intelehealth.app.database.dao.ImagesDAO
 import org.intelehealth.app.database.dao.ImagesPushDAO
@@ -28,8 +30,12 @@ class PatientRepository(
         bindPatientAttributes(patient).let {
             val flag = patientsDao.insertPatientToDB(it, it.uuid)
             val flag2 = ImagesDAO().insertPatientProfileImages(it.patientPhoto, it.uuid)
+            //inserting newly added patient to sync mpi ids
+            val flag3 = patientsDao.insertPatientToSyncMpiId(it, it.uuid)
+
             syncOnServer()
-            return flag && flag2
+
+            return flag && flag2 && flag3
         }
     }
 

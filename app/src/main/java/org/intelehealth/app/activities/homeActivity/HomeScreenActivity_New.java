@@ -1200,7 +1200,12 @@ public class HomeScreenActivity_New extends BaseActivity implements NetworkUtils
                     @Override
                     public void run() {
 
-                        WorkManager.getInstance(HomeScreenActivity_New.this).enqueueUniquePeriodicWork(AppConstants.UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, AppConstants.PERIODIC_WORK_REQUEST);
+                        WorkManager.getInstance(HomeScreenActivity_New.this)
+                                .enqueueUniquePeriodicWork(
+                                        AppConstants.UNIQUE_WORK_NAME,
+                                        ExistingPeriodicWorkPolicy.KEEP,
+                                        AppConstants.PERIODIC_WORK_REQUEST
+                                );
                     }
                 }, 10000);
             }
